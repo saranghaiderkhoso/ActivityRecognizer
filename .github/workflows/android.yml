@@ -3,13 +3,11 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
 
 jobs:
   build:
-    runs-on: windows-latest
-
+    runs-on: ubuntu-latest  # Use ubuntu-latest, not windows-latest for some builds
+    
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,7 +31,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug
-
+          
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

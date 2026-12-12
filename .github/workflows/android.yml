@@ -3,11 +3,13 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 jobs:
   build:
-    runs-on: ubuntu-latest  # Use ubuntu-latest, not windows-latest for some builds
-    
+    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,20 +20,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          force-cleanup: true
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
+      # BUG FIX: the original command was `sdkmanager --licenses all`, which is
+      # invalid syntax (it tries to accept a package literally named "all") and
+      # made the job fail. Pipe "yes" to accept all licenses instead.
       - name: Accept SDK licenses
-        run: $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses all
+        run: yes | sdkmanager --licenses
 
       - name: Build APK
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug
-          
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

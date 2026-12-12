@@ -20,14 +20,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      # BUG FIX: the original command was `sdkmanager --licenses all`, which is
-      # invalid syntax (it tries to accept a package literally named "all") and
-      # made the job fail. Pipe "yes" to accept all licenses instead.
-      - name: Accept SDK licenses
-        run: yes | sdkmanager --licenses
+      # The ubuntu-latest runner ships the Android SDK at $ANDROID_SDK_ROOT.
+      # We locate sdkmanager dynamically (its version folder changes between
+      # runner images) instead of hardcoding a path or using the broken
+      # android-actions/setup-android action (it tries to install the
+      # deprecated "tools" package and fails with "Failed to find package").
+      - name: Accept SDK licenses and install SDK packages
+        run: |
+          SDKMGR=$(ls "$ANDROID_SDK_ROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n1)
+          echo "Using sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --licenses
+          "$SDKMGR" "platforms;android-33" "build-tools;33.0.2"
 
       - name: Build APK
         run: |

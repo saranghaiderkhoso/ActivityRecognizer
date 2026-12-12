@@ -1,3 +1,9 @@
 <resources>
-    <string name="app_name">My Application</string>
+    <!-- BUG FIX: was "My Application" (template default). -->
+    <string name="app_name">ActivityRecognizer</string>
+    <string name="current_activity">Activity: %1$s</string>
+    <string name="activity_unknown">Collecting…</string>
+    <string name="start_recording">Start recording</string>
+    <string name="stop_recording">Stop recording</string>
+    <string name="label_hint">Activity label (e.g. walking)</string>
 </resources>

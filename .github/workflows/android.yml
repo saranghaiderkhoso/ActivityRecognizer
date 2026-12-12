@@ -3,6 +3,8 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 jobs:
   build:
@@ -18,8 +20,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      # The ubuntu-latest runner already ships the Android SDK at
+      # $ANDROID_SDK_ROOT. We use the full path so we don't depend on PATH.
+      # BUG FIX: the original command was `sdkmanager --licenses all`, which is
+      # invalid (it tried to accept a package literally named "all") and made
+      # the job fail. Pipe "yes" to accept all licenses instead.
       - name: Accept SDK licenses
-        run: $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses all
+        run: yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses
+
+      # Make sure the exact platform + build-tools required by compileSdk 33 are present.
+      - name: Install required SDK packages
+        run: $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.2"
 
       - name: Build APK
         run: |
